@@ -1,0 +1,2 @@
+# 本地开发鉴权令牌（勿提交到 Git；线上用 `wrangler secret put ADMIN_TOKEN` 设置）
+ADMIN_TOKEN=dev-admin-token-change-me
