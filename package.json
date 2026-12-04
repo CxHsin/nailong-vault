@@ -9,6 +9,7 @@
     "db:migrate:local": "wrangler d1 migrations apply nailong-vault --local",
     "db:migrate:remote": "wrangler d1 migrations apply nailong-vault --remote",
     "typecheck": "tsc --noEmit",
+    "extract": "tsx scripts/extract.ts",
     "ingest": "tsx scripts/ingest.ts"
   },
   "dependencies": {
