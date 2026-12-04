@@ -178,9 +178,9 @@ async function autoDistillWithLlm(opts: {
   const model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 
   const systemPrompt = [
-    'You distill local reference documents (PDFs/notes) into high-signal, reusable knowledge cards for both humans and AI agents.',
-    'Return STRICT JSON with keys: title (string), scenarios (string[] of 1-3 concrete trigger scenarios in Chinese, e.g. 改简历/面试复盘/系统设计), tags (string[] of 2-5 concise tags), delta_summary (one Chinese sentence explaining unique incremental value vs existing catalog), distilled_md (structured Markdown with: 核心判断标准/Checklist, 常见反例与避坑, 可直接复用的模板或步骤).',
-    'Never fabricate facts not present in the source. Do not wrap JSON in markdown fences.',
+    'You distill multi-domain reference documents (AI tech, software engineering, product thinking, career, personal growth) into high-signal, reusable knowledge cards for both humans and AI agents.',
+    'Return STRICT JSON with keys: title (string), scenarios (string[] of 1-3 items in Chinese where the FIRST item MUST be one of the fixed top-level domains: "AI技术", "工程开发", "产品", "求职", "个人提升", followed by 0-2 concrete trigger scenarios reusing existing catalog scenario names whenever possible), tags (string[] of 2-5 concise tags), delta_summary (one Chinese sentence explaining unique incremental value vs existing catalog), distilled_md (structured Markdown adapted to the topic: for AI技术/工程开发 use 核心原理与机制 + 关键取舍(Trade-off) + 适用与失效边界 + 落地检查项; for 产品/个人提升 use 核心心智模型 + 关键案例与反例 + 触发动作; for 求职/实操攻略 use 核心判断标准/Checklist + 常见反例与避坑 + 可复用模板).',
+    'Never fabricate facts not present in the source. Strip personal PII. Do not wrap JSON in markdown fences.',
   ].join(' ');
 
   const userPrompt = [
