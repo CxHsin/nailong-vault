@@ -8,7 +8,7 @@
     {
       "binding": "DB",
       "database_name": "nailong-vault",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "5e974563-8192-4965-9bad-8f32bac721b8",
       "migrations_dir": "migrations"
     }
   ],
