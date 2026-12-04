@@ -13,6 +13,7 @@ import {
   upsertResource,
 } from './db';
 import { handleMcpRequest } from './mcp';
+import { renderAdminPage, renderHomePage, renderResourcePage } from './ui';
 import type { Env, ResourceStatus, RevisionStatus } from './types';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -84,20 +85,73 @@ const approveRevisionSchema = z
   })
   .optional();
 
-// Health & root overview
-app.get('/', (c) => {
+// Web UI & JSON root overview
+app.get('/', async (c) => {
   const origin = new URL(c.req.url).origin;
-  return c.json({
-    name: c.env.SITE_TITLE || 'Nailong Vault',
-    description: c.env.SITE_DESCRIPTION || 'Curated local-first knowledge vault for humans & AI agents',
-    endpoints: {
-      llms_txt: `${origin}/llms.txt`,
-      resources: `${origin}/api/resources`,
-      scenarios: `${origin}/api/scenarios`,
-      mcp_public: `${origin}/mcp`,
-      mcp_admin: `${origin}/mcp/admin`,
-    },
+  const siteTitle = c.env.SITE_TITLE || 'Nailong Vault';
+  const siteDescription =
+    c.env.SITE_DESCRIPTION || 'Curated local-first knowledge vault for humans & AI agents';
+
+  const accept = c.req.header('Accept') || '';
+  if (c.req.query('format') === 'json' || (accept.includes('application/json') && !accept.includes('text/html'))) {
+    return c.json({
+      name: siteTitle,
+      description: siteDescription,
+      endpoints: {
+        llms_txt: `${origin}/llms.txt`,
+        resources: `${origin}/api/resources`,
+        scenarios: `${origin}/api/scenarios`,
+        mcp_public: `${origin}/mcp`,
+        mcp_admin: `${origin}/mcp/admin`,
+      },
+    });
+  }
+
+  const query = c.req.query('q') || '';
+  const scenario = c.req.query('scenario') || '';
+  const [scenarios, items] = await Promise.all([
+    listScenarios(c.env.DB, false),
+    searchResources(c.env.DB, {
+      q: query || undefined,
+      scenario: scenario || undefined,
+      includePrivate: false,
+      limit: 50,
+    }),
+  ]);
+
+  return c.html(
+    renderHomePage({
+      siteTitle,
+      siteDescription,
+      origin,
+      query,
+      activeScenario: scenario,
+      scenarios,
+      items,
+    }),
+  );
+});
+
+app.get('/r/:slug', async (c) => {
+  const siteTitle = c.env.SITE_TITLE || 'Nailong Vault';
+  const siteDescription =
+    c.env.SITE_DESCRIPTION || 'Curated local-first knowledge vault for humans & AI agents';
+  const slug = c.req.param('slug');
+  const resource = await getResourceBySlug(c.env.DB, slug, {
+    includePrivate: false,
+    includeFull: true,
   });
+  if (!resource) {
+    return c.text('Resource not found', 404);
+  }
+  return c.html(renderResourcePage({ siteTitle, siteDescription, resource }));
+});
+
+app.get('/admin', (c) => {
+  const siteTitle = c.env.SITE_TITLE || 'Nailong Vault';
+  const siteDescription =
+    c.env.SITE_DESCRIPTION || 'Curated local-first knowledge vault for humans & AI agents';
+  return c.html(renderAdminPage({ siteTitle, siteDescription }));
 });
 
 app.get('/health', async (c) => {
